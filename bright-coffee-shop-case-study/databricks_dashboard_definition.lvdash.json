@@ -1,0 +1,895 @@
+{
+  "datasets": [
+    {
+      "name": "coffee_sales",
+      "displayName": "Validated coffee shop sales",
+      "queryLines": [
+        "SELECT\n",
+        "    CAST(PURCHASE_DATE AS DATE) AS sale_date,\n",
+        "    CAST(DATE_TRUNC('MONTH', CAST(PURCHASE_DATE AS DATE)) AS DATE) AS sale_month,\n",
+        "    CAST(HOUR_OF_DAY AS INT) AS sale_hour,\n",
+        "    DAY_NAME AS weekday,\n",
+        "    DAY_CLASSIFICATION AS day_group,\n",
+        "    TIME_BUCKETS AS time_bucket,\n",
+        "    PRODUCT_CATEGORY AS category,\n",
+        "    PRODUCT_TYPE AS product_type,\n",
+        "    PRODUCT_DETAIL AS product,\n",
+        "    STORE_LOCATION AS store_name,\n",
+        "    CAST(TOTAL_REVENUE AS DECIMAL(12,2)) AS revenue,\n",
+        "    CAST(NUMBER_OF_SALES AS BIGINT) AS items\n",
+        "FROM workspace.default.Brightlearn_Coffee_Sales"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "sales_overview",
+      "displayName": "Sales overview",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "heading",
+            "textbox_spec": "# Bright Coffee Shop sales\nJanuary–June 2023 · Three stores"
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "store_filter",
+            "queries": [
+              {
+                "name": "store_options",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "store_name",
+                      "expression": "store_name"
+                    },
+                    {
+                      "name": "store_name_associativity",
+                      "expression": "COUNT_IF(associative_filter_predicate_group)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "store_name",
+                    "displayName": "Store",
+                    "queryName": "store_options"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Store"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "total_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "amount",
+                      "expression": "SUM(revenue)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "amount",
+                  "displayName": "Total revenue",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Total revenue"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "total_items",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "amount",
+                      "expression": "SUM(items)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "amount",
+                  "displayName": "Items sold",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Items sold"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue_per_item",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "amount",
+                      "expression": "SUM(revenue) / NULLIF(SUM(items), 0)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "amount",
+                  "displayName": "Revenue per item",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue per item"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "monthly_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "sale_month",
+                      "expression": "sale_month"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "SUM(revenue)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "sale_month",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Month"
+                },
+                "y": {
+                  "fieldName": "amount",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly revenue"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "monthly_items",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "sale_month",
+                      "expression": "sale_month"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "SUM(items)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "sale_month",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Month"
+                },
+                "y": {
+                  "fieldName": "amount",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Items"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Monthly items sold"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 5,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "stores",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "store_name",
+                      "expression": "store_name"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "SUM(revenue)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "store_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Store"
+                },
+                "y": {
+                  "fieldName": "amount",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by store"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "categories",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "category"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "SUM(revenue)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Category"
+                },
+                "y": {
+                  "fieldName": "amount",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by product category"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 10,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "hours",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "sale_hour",
+                      "expression": "sale_hour"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "SUM(revenue)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sale_hour",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Hour"
+                },
+                "y": {
+                  "fieldName": "amount",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by hour"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "buckets",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "time_bucket",
+                      "expression": "time_bucket"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "SUM(revenue)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "time_bucket",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Time bucket"
+                },
+                "y": {
+                  "fieldName": "amount",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by time bucket"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 15,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "weekdays",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "weekday",
+                      "expression": "weekday"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "SUM(revenue) / COUNT(DISTINCT sale_date)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "weekday",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Day"
+                },
+                "y": {
+                  "fieldName": "amount",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue per day"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average daily revenue by day"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "weekends",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "day_group",
+                      "expression": "day_group"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "SUM(revenue) / COUNT(DISTINCT sale_date)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "day_group",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Day group"
+                },
+                "y": {
+                  "fieldName": "amount",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Revenue per day"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average weekday and weekend revenue"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 20,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "recommendations",
+            "textbox_spec": "### Next steps based on all three stores\n- Test peak-hour cover. The 8, 9 and 10 a.m. hours generated 36.62% of revenue. Evening was Astoria's best time bucket.\n- Trial a croissant add-on with espresso. Barista Espresso earned 93,153. Chocolate Croissant sold 3,076 items.\n- Test a small counter display for Packaged Chocolate. It earned 4,405 from 487 items. Track sales, margin and waste."
+          },
+          "position": {
+            "x": 0,
+            "y": 25,
+            "width": 6,
+            "height": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "product_detail",
+      "displayName": "Product rankings",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "categories_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "category"
+                    },
+                    {
+                      "name": "revenue_total",
+                      "expression": "SUM(revenue)"
+                    },
+                    {
+                      "name": "items_total",
+                      "expression": "SUM(items)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "SUM(revenue)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "category",
+                    "displayName": "Category"
+                  },
+                  {
+                    "fieldName": "revenue_total",
+                    "displayName": "Revenue Total"
+                  },
+                  {
+                    "fieldName": "items_total",
+                    "displayName": "Items Total"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Product categories"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "types_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "product_type",
+                      "expression": "product_type"
+                    },
+                    {
+                      "name": "revenue_total",
+                      "expression": "SUM(revenue)"
+                    },
+                    {
+                      "name": "items_total",
+                      "expression": "SUM(items)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "SUM(revenue)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "product_type",
+                    "displayName": "Product Type"
+                  },
+                  {
+                    "fieldName": "revenue_total",
+                    "displayName": "Revenue Total"
+                  },
+                  {
+                    "fieldName": "items_total",
+                    "displayName": "Items Total"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Product types"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "products_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "coffee_sales",
+                  "fields": [
+                    {
+                      "name": "product",
+                      "expression": "product"
+                    },
+                    {
+                      "name": "product_type",
+                      "expression": "product_type"
+                    },
+                    {
+                      "name": "category",
+                      "expression": "category"
+                    },
+                    {
+                      "name": "revenue_total",
+                      "expression": "SUM(revenue)"
+                    },
+                    {
+                      "name": "items_total",
+                      "expression": "SUM(items)"
+                    }
+                  ],
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "SUM(revenue)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "product",
+                    "displayName": "Product"
+                  },
+                  {
+                    "fieldName": "product_type",
+                    "displayName": "Product Type"
+                  },
+                  {
+                    "fieldName": "category",
+                    "displayName": "Category"
+                  },
+                  {
+                    "fieldName": "revenue_total",
+                    "displayName": "Revenue Total"
+                  },
+                  {
+                    "fieldName": "items_total",
+                    "displayName": "Items Total"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Individual products"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 9
+          }
+        }
+      ]
+    }
+  ]
+}
